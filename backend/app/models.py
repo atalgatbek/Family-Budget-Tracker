@@ -177,7 +177,7 @@ class SavingsGoal(Base):
     family_id: Mapped[int] = mapped_column(ForeignKey("family.id"), index=True)
     name: Mapped[str] = mapped_column(String(60))
     target_kzt: Mapped[int] = mapped_column(Integer)
-    # The amount is the source data here: contributions are not kept as rows.
+    # The running total; goal_contribution keeps the history behind it.
     saved_kzt: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     deadline: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(
@@ -188,6 +188,32 @@ class SavingsGoal(Base):
             "target_kzt BETWEEN 1 AND 1000000000", name="goal_target_range"
         ),
         CheckConstraint("saved_kzt BETWEEN 0 AND 1000000000", name="goal_saved_range"),
+    )
+
+
+class GoalContribution(Base):
+    """One top-up of a savings goal, or an admin's correction of its amount."""
+
+    __tablename__ = "goal_contribution"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    goal_id: Mapped[int] = mapped_column(
+        ForeignKey("savings_goal.id", ondelete="CASCADE")
+    )
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_user.id", ondelete="SET NULL")
+    )
+    amount_kzt: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(12), server_default="top_up")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    __table_args__ = (
+        CheckConstraint("kind IN ('top_up', 'correction')", name="contribution_kind"),
+        CheckConstraint(
+            "amount_kzt <> 0 AND (kind = 'correction' OR amount_kzt > 0)",
+            name="contribution_amount",
+        ),
+        Index("goal_contribution_goal_created_idx", "goal_id", "created_at"),
     )
 
 
