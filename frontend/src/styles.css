@@ -3725,3 +3725,169 @@ table tfoot td {
   justify-content: center;
   gap: 6px 18px;
 }
+
+/* Goal top-up history */
+.goal-actions > .goal-links {
+  gap: 16px;
+}
+.goal-actions .muted-link {
+  color: light-dark(#7f8ba1, #8b97ad);
+}
+.goal-history-anchor {
+  scroll-margin-top: 90px;
+  margin-top: 22px;
+}
+.goal-filter {
+  min-height: 34px;
+  max-width: 220px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: light-dark(#fff, #111824);
+  color: light-dark(#384355, #c3ccda);
+  font-size: 11px;
+}
+.history-people {
+  padding: 0 23px 18px;
+}
+.history-people .eyebrow {
+  text-transform: uppercase;
+}
+.history-people ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.history-people li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.history-people li > div {
+  flex: 1;
+  min-width: 0;
+}
+.history-person-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.history-person-top strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-person-top b {
+  white-space: nowrap;
+}
+.history-share {
+  display: block;
+  height: 5px;
+  margin: 8px 0 6px;
+  border-radius: 5px;
+  background: light-dark(#eef0f6, #1b2538);
+  overflow: hidden;
+}
+.history-share > span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--status-good);
+}
+.history-people small {
+  font-size: 9px;
+  color: light-dark(#8593ac, #7989a4);
+}
+.history-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.history-table td:nth-child(3) {
+  white-space: nowrap;
+}
+.history-table .amount-head,
+.history-amount {
+  text-align: right;
+  white-space: nowrap;
+}
+.history-amount {
+  font-weight: 600;
+}
+.history-amount.plus {
+  color: var(--status-good);
+}
+.history-amount.minus {
+  color: var(--status-critical, #d64545);
+}
+.history-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: light-dark(#fff3d6, #3a2e12);
+  color: light-dark(#8a5a00, #f1c46b);
+  font-size: 9px;
+}
+.history-earlier td {
+  color: light-dark(#7f8ba1, #8b97ad);
+  background: light-dark(#f7f6fc, #151e2e);
+}
+@media (max-width: 760px) {
+  .goal-history .panel-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .goal-filter {
+    max-width: none;
+  }
+  .history-people {
+    padding: 0 16px 16px;
+  }
+  /* On phones each top-up is a two-line card instead of a wide table. */
+  .history-table thead {
+    display: none;
+  }
+  .history-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid light-dark(#e8ecf3, #1b263a);
+  }
+  .history-table td {
+    padding: 0;
+    border: 0;
+  }
+  .history-table td:nth-child(2) {
+    grid-row: 2;
+    padding-left: 36px;
+    font-size: 10px;
+    color: light-dark(#7f8ba1, #8b97ad);
+  }
+  .history-table td:nth-child(3) {
+    grid-row: 2;
+    font-size: 10px;
+    text-align: right;
+  }
+  .history-table td.history-amount {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+  }
+  .history-table .history-earlier {
+    background: light-dark(#f7f6fc, #151e2e);
+  }
+  .history-table .history-earlier td {
+    background: transparent;
+  }
+}

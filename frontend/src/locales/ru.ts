@@ -383,6 +383,22 @@ const ru: Record<keyof typeof en, string> = {
   "goals.noDeadline": "без срока",
   "goals.reached": "Цель достигнута",
   "goals.contribute": "Пополнить",
+  "goals.historyTitle": "История пополнений",
+  "goals.historySub": "Кто, когда и сколько положил в цели.",
+  "goals.historyFilter": "Показать цель",
+  "goals.historyAll": "Все цели",
+  "goals.historyPeople": "Кто сколько вложил",
+  "goals.historyShare": "{percent}% всех пополнений",
+  "goals.historyWho": "Кто",
+  "goals.historyGoal": "Цель",
+  "goals.historyWhen": "Когда",
+  "goals.historyAmount": "Сумма",
+  "goals.historyCorrection": "сумма исправлена",
+  "goals.historyEarlier": "Накоплено до начала истории",
+  "goals.historyEmpty":
+    "Пополнений пока нет. Здесь появится каждое: кто, когда и сколько.",
+  "goals.historyShow": "История",
+  "goals.historyFormer": "Бывший участник",
   "modal.goalNew": "Новая цель накопления",
   "modal.goalEdit": "Изменить цель",
   "modal.subGoal": "Назовите цель, задайте сумму и начните с малого.",
@@ -601,6 +617,8 @@ export const ruServer: Record<string, string> = {
     "Новый пароль должен отличаться от старого.",
   "We could not send the email. Try again in a few minutes.":
     "Не удалось отправить письмо. Попробуйте через несколько минут.",
+  "Admins add expenses directly. Requests are for members.":
+    "Администратор добавляет расходы сам. Запросы — для участников.",
   "This reset code is invalid or has expired.":
     "Код сброса неверный или уже не действует.",
   "Admins can reset passwords only for members who belong to no other household.":

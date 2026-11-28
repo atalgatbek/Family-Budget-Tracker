@@ -386,6 +386,22 @@ const kk: Record<keyof typeof en, string> = {
   "goals.noDeadline": "мерзімсіз",
   "goals.reached": "Мақсат орындалды",
   "goals.contribute": "Толықтыру",
+  "goals.historyTitle": "Толықтыру тарихы",
+  "goals.historySub": "Мақсаттарға кім, қашан және қанша салды.",
+  "goals.historyFilter": "Мақсатты көрсету",
+  "goals.historyAll": "Барлық мақсаттар",
+  "goals.historyPeople": "Кім қанша салды",
+  "goals.historyShare": "барлық толықтырудың {percent}%",
+  "goals.historyWho": "Кім",
+  "goals.historyGoal": "Мақсат",
+  "goals.historyWhen": "Қашан",
+  "goals.historyAmount": "Сома",
+  "goals.historyCorrection": "сома түзетілді",
+  "goals.historyEarlier": "Тарих басталғанға дейін жиналған",
+  "goals.historyEmpty":
+    "Әзірге толықтыру жоқ. Мұнда әрқайсысы көрсетіледі: кім, қашан және қанша.",
+  "goals.historyShow": "Тарих",
+  "goals.historyFormer": "Бұрынғы мүше",
   "modal.goalNew": "Жаңа жинақ мақсаты",
   "modal.goalEdit": "Мақсатты өзгерту",
   "modal.subGoal":
@@ -607,6 +623,8 @@ export const kkServer: Record<string, string> = {
     "Жаңа құпиясөз ескісінен өзгеше болуы керек.",
   "We could not send the email. Try again in a few minutes.":
     "Хатты жіберу мүмкін болмады. Бірнеше минуттан кейін қайталап көріңіз.",
+  "Admins add expenses directly. Requests are for members.":
+    "Әкімші шығындарды өзі қосады. Сұраулар — мүшелерге арналған.",
   "This reset code is invalid or has expired.":
     "Қалпына келтіру коды қате немесе мерзімі өткен.",
   "Admins can reset passwords only for members who belong to no other household.":

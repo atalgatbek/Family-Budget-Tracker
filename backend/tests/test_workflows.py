@@ -65,6 +65,13 @@ async def test_purchase_requests_conditions_and_decisions(client, household):
     async with aclosing(member):
         await set_limit(client, family, food, 50000)
 
+        # Admins add expenses directly; requests are for members.
+        own = await client.post(
+            f"{base}/requests",
+            json={"category_id": food, "amount_kzt": 1000, "note": "Coffee"},
+        )
+        assert own.status_code == 403
+
         # No auto-approve rule yet: the request waits for an admin.
         pending = await member.post(
             f"{base}/requests",
@@ -569,3 +576,93 @@ async def test_forgot_password_sends_a_code_by_email(client, household, monkeypa
             await connection.execute(text("SELECT count(*) FROM password_reset"))
         ).scalar()
     assert after == before
+
+
+async def test_goal_contribution_history(client, household):
+    family, _ = household
+    base = f"/api/families/{family}/goals"
+    laptop = (
+        await client.post(base, json={"name": "Laptop", "target_kzt": 400000})
+    ).json()
+    trip = (await client.post(base, json={"name": "Trip", "target_kzt": 900000})).json()
+    member, _ = await join(client, family, "saver@example.com", "Saver Person")
+    async with aclosing(member):
+        for who, goal, amount in [
+            (member, laptop, 20000),
+            (client, laptop, 50000),
+            (member, trip, 15000),
+            (member, laptop, 5000),
+        ]:
+            response = await who.post(
+                f"{base}/{goal['id']}/contributions", json={"amount_kzt": amount}
+            )
+            assert response.status_code == 200, response.text
+
+        # Members see the whole household's history, newest first.
+        history = (await member.get(f"{base}/contributions")).json()
+        assert [
+            (row["user_name"], row["goal_name"], row["amount_kzt"])
+            for row in history["items"]
+        ] == [
+            ("Saver Person", "Laptop", 5000),
+            ("Saver Person", "Trip", 15000),
+            ("Test Admin", "Laptop", 50000),
+            ("Saver Person", "Laptop", 20000),
+        ]
+        assert {row["kind"] for row in history["items"]} == {"top_up"}
+        assert history["totals"] == [
+            {
+                "user_id": history["totals"][0]["user_id"],
+                "user_name": "Test Admin",
+                "amount_kzt": 50000,
+            },
+            {
+                "user_id": history["totals"][1]["user_id"],
+                "user_name": "Saver Person",
+                "amount_kzt": 40000,
+            },
+        ]
+        assert history["earlier_kzt"] == 0
+
+        # One goal only.
+        one = (await member.get(f"{base}/contributions?goal_id={laptop['id']}")).json()
+        assert [row["amount_kzt"] for row in one["items"]] == [5000, 50000, 20000]
+        assert sum(row["amount_kzt"] for row in one["totals"]) == 75000
+
+    # An admin changing the saved amount shows up as a correction.
+    edited = await client.put(
+        f"{base}/{laptop['id']}",
+        json={"name": "Laptop", "target_kzt": 400000, "saved_kzt": 70000},
+    )
+    assert edited.status_code == 200, edited.text
+    one = (await client.get(f"{base}/contributions?goal_id={laptop['id']}")).json()
+    assert one["items"][0]["kind"] == "correction"
+    assert one["items"][0]["amount_kzt"] == -5000
+    assert one["items"][0]["user_name"] == "Test Admin"
+    assert sum(row["amount_kzt"] for row in one["totals"]) == 75000  # top-ups only
+
+    # Money saved before the history existed is shown as one amount.
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "UPDATE savings_goal SET saved_kzt = saved_kzt + 30000 WHERE id = :id"
+            ),
+            {"id": trip["id"]},
+        )
+    assert (await client.get(f"{base}/contributions")).json()["earlier_kzt"] == 30000
+
+    # Other households cannot read it; deleting a goal removes its history.
+    async with new_client() as stranger:
+        await stranger.post(
+            "/api/auth/register",
+            json={
+                "email": "stranger@example.com",
+                "password": PASSWORD,
+                "full_name": "Stranger",
+                "family_name": "Elsewhere",
+            },
+        )
+        assert (await stranger.get(f"{base}/contributions")).status_code == 404
+    assert (await client.delete(f"{base}/{laptop['id']}")).status_code == 204
+    left = (await client.get(f"{base}/contributions")).json()
+    assert [row["goal_name"] for row in left["items"]] == ["Trip"]

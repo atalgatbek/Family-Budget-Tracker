@@ -12,6 +12,8 @@ erDiagram
     MONTHLY_LIMIT ||--o{ LIMIT_CHANGE_LOG : tracks
     APP_USER ||--o{ LIMIT_CHANGE_LOG : changes
     FAMILY ||--o{ SAVINGS_GOAL : saves_for
+    SAVINGS_GOAL ||--o{ GOAL_CONTRIBUTION : records
+    APP_USER ||--o{ GOAL_CONTRIBUTION : adds
     FAMILY ||--o{ PURCHASE_REQUEST : receives
     FAMILY_MEMBER ||--o{ PURCHASE_REQUEST : asks
     APP_USER ||--o{ USER_SESSION : signs_in
@@ -87,6 +89,14 @@ erDiagram
         date deadline
         timestamp created_at
     }
+    GOAL_CONTRIBUTION {
+        int id PK
+        int goal_id FK
+        int user_id FK
+        int amount_kzt
+        varchar kind
+        timestamp created_at
+    }
     PURCHASE_REQUEST {
         int id PK
         int family_id FK
@@ -140,3 +150,5 @@ A savings goal belongs to one household. `saved_kzt` is the source amount for th
 `exchange_rate` is a cache of official National Bank of Kazakhstan rates and is not linked to a household. One row is the tenge price of one unit of a currency on one day; the primary key `(rate_date, currency)` prevents duplicates and `rate_kzt` must be positive.
 
 `purchase_request` uses the same composite keys as `expense`, so a request cannot point at another household's member or category; its status is one of pending, approved, rejected, cancelled. `family.auto_approve_kzt` holds the auto-approve amount. `user_session` and `password_reset` belong to an account; reset codes are stored only as SHA-256 hashes. `notification` is unique per person and `dedupe_key`. `rate_limit` is a counter table with no links to other tables.
+
+`goal_contribution` records every top-up (`top_up`, always positive) and every admin correction of a goal's saved amount (`correction`, positive or negative). `savings_goal.saved_kzt` stays the running total.

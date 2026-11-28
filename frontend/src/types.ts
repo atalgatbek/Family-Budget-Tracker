@@ -83,6 +83,25 @@ export type Goal = {
   saved_kzt: number;
   deadline: string | null;
 };
+export type GoalContribution = {
+  id: number;
+  goal_id: number;
+  goal_name: string;
+  user_id: number | null;
+  user_name: string | null;
+  amount_kzt: number;
+  kind: "top_up" | "correction";
+  created_at: string;
+};
+export type GoalHistory = {
+  items: GoalContribution[];
+  totals: {
+    user_id: number | null;
+    user_name: string | null;
+    amount_kzt: number;
+  }[];
+  earlier_kzt: number;
+};
 export type Workspace = {
   summary: Summary;
   recent: ExpensePage;

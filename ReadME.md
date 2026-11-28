@@ -112,9 +112,10 @@ Adding an existing user is immediate; no invitation email is sent. Password reco
 - Admins create, edit, and delete goals. Every member can add money to a goal.
 - Adding money is one atomic database update, so contributions made at the same moment are all counted.
 - Money added to a goal is tracked only on the goal. It is not an expense and does not change budget totals.
-- Individual contributions are not stored, so there is no contribution history and a repeated request is not de-duplicated. An admin can correct the saved amount by editing the goal.
+- **Top-up history:** below the goals, every top-up is listed with who made it, which goal, the date and time, and the amount, newest first. It can be narrowed to one goal (the *History* link on a goal card does this), and shows how much each person has put in and their share. An admin changing the saved amount by editing a goal appears as a correction (positive or negative). Money saved before the history existed is shown as one line, *Saved before the history started*.
+- A repeated top-up request is not de-duplicated.
 
-Migration `003` creates the `savings_goal` table. The demo seed adds two synthetic goals when it creates the demo household; it does not add them to a household that already exists.
+Migration `003` creates the `savings_goal` table; migration `009` adds `goal_contribution`, one row per top-up or correction (deleted with its goal; the person is kept as empty if their account is removed). The demo seed adds two synthetic goals when it creates the demo household; it does not add them to a household that already exists.
 
 ## Exchange rates
 
@@ -132,7 +133,7 @@ The overview shows official National Bank of Kazakhstan rates for USD, EUR, RUB,
 
 - **Rule:** an admin can set an amount up to which requests are approved automatically. A request within that amount is still sent for a decision when it would take its category over this month's limit.
 - Pending requests show what is left of the category's limit, and a warning when the request does not fit.
-- A member sees only their own requests and can cancel one while it is pending. A request can be decided only once; the row is locked while it is decided.
+- Only members ask; an admin adds expenses directly. A member sees only their own requests and can cancel one while it is pending. A request can be decided only once; the row is locked while it is decided.
 - Migration `006` adds `purchase_request` and the `family.auto_approve_kzt` rule.
 
 ## Notifications
@@ -208,7 +209,7 @@ The visitor address is read from `X-Real-IP` only behind a trusted proxy: on Ver
 | Private receipt photos | Authenticated access, 5 MB cap, validated/re-encoded images with metadata removed |
 | Categories with no spending | LEFT JOIN and COALESCE preserve zero-spend categories |
 | Income | Additional household-scoped `income` table, with idempotency and date validation |
-| Savings goals (addition) | Household-scoped `savings_goal` table with range checks; atomic contributions; Admin-only management |
+| Savings goals (addition) | Household-scoped `savings_goal` table with range checks; atomic contributions; Admin-only management; `goal_contribution` history of every top-up and correction |
 | Purchase requests (addition) | `purchase_request` with composite household foreign keys; auto-approve rule; row lock on decision |
 | Notifications (addition) | `notification` per person with a de-duplication key |
 | Password reset by email (addition) | One-time code sent over SMTP; same answer for unknown emails; one email a minute per account |
@@ -227,7 +228,7 @@ make test
 make build
 ```
 
-Integration tests run real migrations and clear only the test database. They cover concurrent duplicate saves, changed-payload conflicts, permissions, family isolation, receipts, invalid amounts/dates, raw-SQL database guards, income idempotency, cross-site requests, transfer/audit behavior, savings-goal permissions and concurrent contributions, exchange-rate parsing, caching, and outage handling (with the bank feed replaced by a stub), purchase request rules and decisions, notifications, session expiry and revocation, password change and reset, and rate limits.
+Integration tests run real migrations and clear only the test database. They cover concurrent duplicate saves, changed-payload conflicts, permissions, family isolation, receipts, invalid amounts/dates, raw-SQL database guards, income idempotency, cross-site requests, transfer/audit behavior, savings-goal permissions, concurrent contributions and top-up history, exchange-rate parsing, caching, and outage handling (with the bank feed replaced by a stub), purchase request rules and decisions, notifications, session expiry and revocation, password change and reset, and rate limits.
 
 ## Code map
 
